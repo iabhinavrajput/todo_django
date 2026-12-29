@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.views.decorators.http import require_POST
 from .models import Task
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -15,6 +16,7 @@ def task_list(request):
     return render(request, 'todo/task_list.html', {'tasks':tasks})
 
 
+@require_POST
 def complete_task(request, task_id):
     task = get_object_or_404(Task, id=task_id)
     task.completed = True
@@ -22,6 +24,7 @@ def complete_task(request, task_id):
     return redirect('task_list')
 
 
+@require_POST
 def delete_task(request, task_id):
     task = get_object_or_404(Task, id = task_id)
     task.delete()
@@ -39,13 +42,15 @@ def edit_task(request, task_id):
     return render(request, 'todo/edit_task.html', {'task':task})
 
 
-def unceck_task(request, task_id):
+@require_POST
+def uncheck_task(request, task_id):
     task = get_object_or_404(Task, id=task_id)
     task.completed = False
     task.save()
     return redirect('task_list')
 
 
+@require_POST
 def delete_all_tasks(reuest):
     Task.objects.all().delete()
     return redirect('task_list')
